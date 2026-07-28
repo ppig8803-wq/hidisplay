@@ -1,0 +1,2606 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Display Engineer Toolkit</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070c14;
+        --panel: #0d1522;
+        --card: #121e2f;
+        --field: #0a1220;
+        --line: #26364d;
+        --text: #edf4ff;
+        --muted: #8da0bc;
+        --blue: #67a0ff;
+        --blue2: #3578ee;
+        --green: #50d69b;
+        --amber: #ffc766;
+        --red: #ff7272;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background: radial-gradient(
+          circle at 50% 0,
+          #1c3251,
+          #0b1320 38%,
+          var(--bg) 75%
+        );
+        color: var(--text);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .app {
+        width: min(1180px, 100%);
+        margin: auto;
+        padding: 24px;
+      }
+      .logo-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 2px 0 18px;
+      }
+
+      .site-logo {
+        display: block;
+        width: min(300px, 72vw);
+        height: auto;
+        object-fit: contain;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, var(--blue), var(--blue2));
+        font-size: 20px;
+        box-shadow: 0 8px 28px #3578ee55;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .online {
+        margin-left: auto;
+        color: var(--green);
+        font-size: 12px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        padding: 6px;
+        border: 1px solid #ffffff12;
+        border-radius: 18px;
+        background: #0d1522cc;
+        margin-bottom: 18px;
+      }
+      .tab {
+        border: 0;
+        border-radius: 13px;
+        padding: 12px 10px;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .tab[aria-selected="true"] {
+        background: #223a61;
+        color: #8eb8ff;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+        gap: 18px;
+      }
+      .card {
+        background: #0d1522e8;
+        border: 1px solid #ffffff14;
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 18px 50px #0005;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 18px;
+      }
+      h3 {
+        font-size: 13px;
+        color: #c8d5e8;
+        margin: 20px 0 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .field {
+        position: relative;
+        margin-top: 6px;
+      }
+      .field input,
+      .field select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--field);
+        color: var(--text);
+        padding: 11px 12px;
+        outline: none;
+      }
+      .field input:focus,
+      .field select:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px #67a0ff20;
+      }
+      .unit {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        translate: 0 -50%;
+        color: #667b98;
+        font-size: 11px;
+        pointer-events: none;
+      }
+      .field.has-unit input {
+        padding-right: 50px;
+      }
+      .presets,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .result-title {
+        min-height: 42px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .result-title h2 {
+        margin: 0;
+      }
+      .pill,
+      .action {
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #19263a;
+        color: #bfd0e8;
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+      .pill:hover,
+      .action:hover {
+        border-color: #4d72a7;
+      }
+      .action.primary {
+        border: 0;
+        background: linear-gradient(145deg, var(--blue), var(--blue2));
+        color: white;
+        font-weight: 700;
+      }
+      .action.danger {
+        color: #ff9a9a;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .metric {
+        padding: 14px;
+        border: 1px solid #ffffff10;
+        border-radius: 15px;
+        background: #111d2d;
+      }
+      .metric.wide {
+        grid-column: 1 / -1;
+      }
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .metric strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .metric small {
+        color: #69809f;
+      }
+      .diagram {
+        margin-top: 18px;
+      }
+      .bar {
+        display: flex;
+        height: 24px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #1a2637;
+      }
+      .seg {
+        min-width: 3px;
+      }
+      .active-seg {
+        background: var(--blue);
+      }
+      .front-seg {
+        background: #4e6687;
+      }
+      .sync-seg {
+        background: var(--amber);
+      }
+      .back-seg {
+        background: #2c3d55;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        margin-right: 5px;
+      }
+      .gauge {
+        margin: 18px 0 8px;
+        height: 18px;
+        border-radius: 99px;
+        background: #1b293c;
+        overflow: hidden;
+      }
+      .gauge > div {
+        height: 100%;
+        width: 0;
+        background: var(--green);
+        border-radius: inherit;
+        transition: width 0.25s;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 13px;
+        background: #122338;
+        color: #b9d3f3;
+        font-size: 13px;
+      }
+      .status.ok {
+        background: #0f2b25;
+        color: #7fe2b8;
+      }
+      .status.warn {
+        background: #30260f;
+        color: #ffd47e;
+      }
+      .status.bad {
+        background: #35171c;
+        color: #ff9da4;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .formula {
+        margin-top: 12px;
+        color: #6f84a2;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .drop {
+        border: 1px dashed #3b5375;
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .drop.drag {
+        border-color: var(--blue);
+        background: #162844;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      textarea {
+        min-height: 190px;
+        resize: vertical;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .notice {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #182438;
+        color: #aebfda;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .notice.error {
+        background: #35171c;
+        color: #ffb4b9;
+      }
+      .notice.warn {
+        background: #362914;
+        color: #ffd98a;
+      }
+      .table-wrap {
+        overflow: auto;
+        margin-top: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #203047;
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        color: #7f94b1;
+        font-weight: 600;
+      }
+      td {
+        color: #dbe6f6;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .tag {
+        padding: 6px 9px;
+        border-radius: 99px;
+        background: #182a43;
+        color: #9fc2f6;
+        font-size: 11px;
+      }
+      .empty {
+        padding: 44px 12px;
+        text-align: center;
+        color: #667b98;
+      }
+      .diag-list {
+        display: grid;
+        gap: 10px;
+      }
+      .diag-step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #ffffff10;
+        border-radius: 15px;
+        background: #111d2d;
+      }
+      .diag-step input {
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--green);
+      }
+      .diag-step.done {
+        opacity: 0.62;
+      }
+      .diag-step strong {
+        display: block;
+        font-size: 13px;
+      }
+      .diag-step p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .diag-step small {
+        display: block;
+        margin-top: 7px;
+        color: #6f84a2;
+        line-height: 1.45;
+      }
+
+      .footer {
+        text-align: center;
+        color: #50647f;
+        font-size: 11px;
+        margin-top: 18px;
+      }
+      @media (max-width: 780px) {
+        .app {
+          padding: 14px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .grid.three {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .card {
+          padding: 16px;
+          border-radius: 20px;
+        }
+        .tab {
+          font-size: 12px;
+        }
+        .online {
+          display: none;
+        }
+      }
+      @media (max-width: 430px) {
+        .grid,
+        .grid.three,
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+        .tabs {
+          grid-template-columns: 1fr;
+        }
+        .logo-wrap {
+          display: flex;
+          justify-content: center;
+          padding: 2px 0 18px;
+        }
+
+        .site-logo {
+          display: block;
+          width: min(300px, 72vw);
+          height: auto;
+          object-fit: contain;
+        }
+
+        .top {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="logo-wrap">
+        <img
+          class="site-logo"
+          src="hi-display-logo.png"
+          alt="HI DISPLAY — High Quality Display Solution"
+        />
+      </div>
+      <header class="top">
+        <div class="brand">◫</div>
+        <div>
+          <h1>Display Engineer Toolkit</h1>
+          <div class="sub">Timing · DP Link Budget · EDID</div>
+        </div>
+        <div class="online">● 오프라인 실행</div>
+      </header>
+      <nav class="tabs" role="tablist" aria-label="도구 선택">
+        <button class="tab" role="tab" aria-selected="true" data-tab="timing">
+          타이밍 계산기
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="dp">
+          DP 링크 버짓
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="edid">
+          EDID 분석기
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          data-tab="cable"
+        >
+          케이블 핀맵
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          data-tab="diagnose"
+        >
+          문제 진단
+        </button>
+      </nav>
+
+      <section class="panel active" id="timing" role="tabpanel">
+        <div class="layout">
+          <div class="card">
+            <h2>비디오 타이밍</h2>
+            <div class="presets" id="timingPresets"></div>
+            <h3>Horizontal</h3>
+            <div class="grid three">
+              <label
+                >Active
+                <div class="field has-unit">
+                  <input id="hActive" type="number" min="1" value="1920" /><span
+                    class="unit"
+                    >px</span
+                  >
+                </div></label
+              >
+              <label
+                >Front porch
+                <div class="field has-unit">
+                  <input id="hFront" type="number" min="0" value="88" /><span
+                    class="unit"
+                    >px</span
+                  >
+                </div></label
+              >
+              <label
+                >Sync width
+                <div class="field has-unit">
+                  <input id="hSync" type="number" min="1" value="44" /><span
+                    class="unit"
+                    >px</span
+                  >
+                </div></label
+              >
+              <label
+                >Back porch
+                <div class="field has-unit">
+                  <input id="hBack" type="number" min="0" value="148" /><span
+                    class="unit"
+                    >px</span
+                  >
+                </div></label
+              >
+              <label
+                >Sync polarity
+                <div class="field">
+                  <select id="hPol">
+                    <option>Positive (+)</option>
+                    <option selected>Negative (-)</option>
+                  </select>
+                </div></label
+              >
+            </div>
+            <h3>Vertical</h3>
+            <div class="grid three">
+              <label
+                >Active
+                <div class="field has-unit">
+                  <input id="vActive" type="number" min="1" value="1080" /><span
+                    class="unit"
+                    >line</span
+                  >
+                </div></label
+              >
+              <label
+                >Front porch
+                <div class="field has-unit">
+                  <input id="vFront" type="number" min="0" value="4" /><span
+                    class="unit"
+                    >line</span
+                  >
+                </div></label
+              >
+              <label
+                >Sync width
+                <div class="field has-unit">
+                  <input id="vSync" type="number" min="1" value="5" /><span
+                    class="unit"
+                    >line</span
+                  >
+                </div></label
+              >
+              <label
+                >Back porch
+                <div class="field has-unit">
+                  <input id="vBack" type="number" min="0" value="36" /><span
+                    class="unit"
+                    >line</span
+                  >
+                </div></label
+              >
+              <label
+                >Sync polarity
+                <div class="field">
+                  <select id="vPol">
+                    <option>Positive (+)</option>
+                    <option selected>Negative (-)</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >Refresh rate
+                <div class="field has-unit">
+                  <input
+                    id="refresh"
+                    type="number"
+                    min="1"
+                    step="0.001"
+                    value="60"
+                  /><span class="unit">Hz</span>
+                </div></label
+              >
+            </div>
+          </div>
+          <div class="card">
+            <h2>계산 결과</h2>
+            <div class="metrics">
+              <div class="metric">
+                <span>Pixel clock</span
+                ><strong id="pixelClock">148.500 <small>MHz</small></strong>
+              </div>
+              <div class="metric">
+                <span>H frequency</span
+                ><strong id="hFreq">67.500 <small>kHz</small></strong>
+              </div>
+              <div class="metric">
+                <span>Total pixels</span
+                ><strong id="totals">2200 × 1125</strong>
+              </div>
+              <div class="metric">
+                <span>Active duty</span
+                ><strong id="activeDuty">83.78 <small>%</small></strong>
+              </div>
+            </div>
+            <div class="diagram">
+              <h3>Horizontal line</h3>
+              <div class="bar" id="hBar"></div>
+              <div class="legend">
+                <span><i style="background: var(--blue)"></i>Active</span
+                ><span><i style="background: #4e6687"></i>Front</span
+                ><span><i style="background: var(--amber)"></i>Sync</span
+                ><span><i style="background: #2c3d55"></i>Back</span>
+              </div>
+            </div>
+            <div class="diagram">
+              <h3>Vertical frame</h3>
+              <div class="bar" id="vBar"></div>
+            </div>
+            <div class="status" id="timingStatus">
+              <span class="dot"></span><span></span>
+            </div>
+            <div class="actions" style="margin-top: 14px">
+              <button class="action primary" id="sendToDp">
+                이 타이밍을 DP 계산기로 보내기</button
+              ><button class="action" id="copyTiming">결과 복사</button>
+            </div>
+            <div class="formula">
+              Pixel Clock = H Total × V Total × Refresh Rate
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="dp" role="tabpanel">
+        <div class="layout">
+          <div class="card">
+            <h2>스트림 조건</h2>
+            <div class="grid">
+              <label
+                >Pixel clock
+                <div class="field has-unit">
+                  <input
+                    id="dpClock"
+                    type="number"
+                    min="0.001"
+                    step="0.001"
+                    value="148.5"
+                  /><span class="unit">MHz</span>
+                </div></label
+              >
+              <label
+                >Color format
+                <div class="field">
+                  <select id="colorFormat">
+                    <option value="3">RGB / YCbCr 4:4:4</option>
+                    <option value="2">YCbCr 4:2:2</option>
+                    <option value="1.5">YCbCr 4:2:0</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >Bits per component
+                <div class="field">
+                  <select id="bpc">
+                    <option>8</option>
+                    <option>10</option>
+                    <option>12</option>
+                    <option>16</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >DSC
+                <div class="field">
+                  <select id="dsc">
+                    <option value="0">사용 안 함</option>
+                    <option value="12">12 bpp</option>
+                    <option value="10">10 bpp</option>
+                    <option value="8">8 bpp</option>
+                    <option value="6">6 bpp</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >Transport margin
+                <div class="field has-unit">
+                  <input
+                    id="margin"
+                    type="number"
+                    min="0"
+                    max="30"
+                    step="0.1"
+                    value="3"
+                  /><span class="unit">%</span>
+                </div></label
+              >
+            </div>
+            <h2 style="margin-top: 24px">링크 조건</h2>
+            <div class="grid">
+              <label
+                >Link rate / lane
+                <div class="field">
+                  <select id="linkRate">
+                    <option value="1.62|0.8">RBR · 1.62 Gbps</option>
+                    <option value="2.7|0.8">HBR · 2.70 Gbps</option>
+                    <option value="5.4|0.8">HBR2 · 5.40 Gbps</option>
+                    <option value="8.1|0.8" selected>HBR3 · 8.10 Gbps</option>
+                    <option value="10|0.969696">UHBR10 · 10 Gbps</option>
+                    <option value="13.5|0.969696">UHBR13.5 · 13.5 Gbps</option>
+                    <option value="20|0.969696">UHBR20 · 20 Gbps</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >Lane count
+                <div class="field">
+                  <select id="lanes">
+                    <option>1</option>
+                    <option>2</option>
+                    <option selected>4</option>
+                  </select>
+                </div></label
+              >
+            </div>
+          </div>
+          <div class="card">
+            <h2>링크 버짓</h2>
+            <div class="metrics">
+              <div class="metric">
+                <span>Required payload</span
+                ><strong id="requiredBw">3.564 <small>Gbps</small></strong>
+              </div>
+              <div class="metric">
+                <span>Effective capacity</span
+                ><strong id="capacityBw">25.920 <small>Gbps</small></strong>
+              </div>
+              <div class="metric">
+                <span>Link utilization</span
+                ><strong id="utilization">13.8 <small>%</small></strong>
+              </div>
+              <div class="metric">
+                <span>Headroom</span
+                ><strong id="headroom">22.356 <small>Gbps</small></strong>
+              </div>
+            </div>
+            <div class="gauge"><div id="budgetGauge"></div></div>
+            <div class="status" id="dpStatus">
+              <span class="dot"></span><span></span>
+            </div>
+            <h3>현재 스트림을 지원하는 최소 링크</h3>
+            <div class="notice" id="minimumLink"></div>
+            <div class="formula">
+              요구량 = Pixel Clock × Bits/Pixel × (1 + Margin)<br />유효 용량 =
+              Link Rate × Lanes × Encoding Efficiency<br />RBR–HBR3:
+              8b/10b(80%), UHBR: 128b/132b(96.97%)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="edid" role="tabpanel">
+        <div class="layout">
+          <div class="card">
+            <h2>EDID 입력</h2>
+            <label class="drop" id="dropZone" for="edidFile"
+              ><strong>EDID .bin / .ddc 파일 선택</strong><br /><span
+                >또는 이 영역에 파일을 놓으세요</span
+              ></label
+            ><input
+              id="edidFile"
+              type="file"
+              accept=".bin,.edid,.ddc,.hex,.txt,application/octet-stream,text/plain"
+            />
+            <label
+              >Hex 데이터<textarea
+                id="edidHex"
+                spellcheck="false"
+                placeholder="00 FF FF... 또는 0x00, 0xFF, 0xFF..."
+              ></textarea>
+            </label>
+            <div class="actions" style="margin-top: 12px">
+              <button class="action primary" id="analyzeEdid">분석하기</button
+              ><button class="action" id="loadSample">샘플 불러오기</button
+              ><button class="action danger" id="clearEdid">지우기</button>
+            </div>
+            <div class="notice" id="edidMessage" style="margin-top: 12px">
+              128바이트 Base EDID와 CTA-861 Extension을 분석할 수 있습니다.
+            </div>
+            <div id="cCodePanel" hidden>
+              <h3>C 코드용 0x 배열</h3>
+              <textarea
+                id="edidCCode"
+                readonly
+                spellcheck="false"
+                aria-label="C 코드용 EDID 바이트 배열"
+                style="min-height: 210px"
+                placeholder="EDID 분석 후 0x00, 0xFF 형식으로 표시됩니다."
+              ></textarea>
+              <div class="actions" style="margin-top: 12px">
+                <button class="action primary" id="copyCCode">
+                  0x 형식 복사
+                </button
+                ><button class="action" id="copyHexData">Hex 복사</button
+                ><button class="action" id="downloadEdidBin">BIN 저장</button
+                ><button class="action" id="downloadEdidDdc">DDC 저장</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>분석 결과</h2>
+            <div id="edidEmpty" class="empty">EDID 데이터를 입력해 주세요.</div>
+            <div id="edidResult" hidden>
+              <div class="metrics">
+                <div class="metric wide">
+                  <span>Display Product Name</span
+                  ><strong id="edidDisplayName">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Manufacturer</span><strong id="edidMaker">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Product ID</span><strong id="edidProduct">—</strong>
+                </div>
+                <div class="metric">
+                  <span>EDID version</span><strong id="edidVersion">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Extensions</span><strong id="edidExt">—</strong>
+                </div>
+              </div>
+              <div class="tags" id="edidTags"></div>
+              <h3>Detailed timings</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Resolution</th>
+                      <th>Refresh</th>
+                      <th>Pixel clock</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dtdRows"></tbody>
+                </table>
+              </div>
+              <h3>검증</h3>
+              <div class="notice" id="edidValidation"></div>
+              <div class="actions" style="margin-top: 12px">
+                <button class="action" id="copyEdid">분석 결과 복사</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="cable" role="tabpanel">
+        <div class="card">
+          <h2>패널 PDF 입력</h2>
+          <label class="drop" id="cablePdfDrop" for="cablePdfFile"
+            ><strong>패널 사양서 PDF 선택</strong><br /><span
+              >Interface Pin Connection 표를 자동으로 찾습니다.</span
+            ></label
+          ><input id="cablePdfFile" type="file" accept=".pdf,application/pdf" />
+          <div class="grid" style="margin-top: 12px">
+            <label
+              >보드 프로필
+              <div class="field">
+                <select id="boardProfileSelect">
+                  <option value="lvds">LVDS 기본</option>
+                  <option value="hr601">HR601 EDP</option>
+                  <option value="hr100e">HR100E EDP 30P</option>
+                  <option value="hiRh">HI-RH EDP 40P</option>
+                </select>
+              </div></label
+            >
+            <label
+              >커넥터 이름
+              <div class="field">
+                <input id="cableConnectorName" value="CN2" />
+              </div></label
+            >
+            <label
+              >출력 범위
+              <div class="field">
+                <select id="cableNcMode">
+                  <option value="all">1번부터 마지막 핀까지</option>
+                  <option value="used">NC 핀 제외</option>
+                </select>
+              </div></label
+            >
+          </div>
+          <div class="notice" id="cablePdfMessage" style="margin-top: 12px">
+            텍스트가 포함된 패널 PDF를 선택해 주세요.
+          </div>
+        </div>
+        <div class="layout" style="margin-top: 18px; align-items: start">
+          <div class="card" id="boardPinResult">
+            <div class="result-title">
+              <h2 id="boardProfileHeading">CN1 (Board · LVDS 기본)</h2>
+              <button class="action primary" id="copyBoardTsv">
+                핀 목록 복사
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CN1</th>
+                    <th>Name</th>
+                  </tr>
+                </thead>
+                <tbody id="boardPinRows"></tbody>
+              </table>
+            </div>
+            <textarea id="boardPinTsv" readonly hidden></textarea>
+          </div>
+          <div class="card">
+            <div class="result-title">
+              <h2>CN2 (Panel)</h2>
+              <button class="action primary" id="copyCableTsv" disabled>
+                핀 목록 복사
+              </button>
+            </div>
+            <div id="cableEmpty" class="empty">
+              PDF를 선택하면 CN1과 같은 형식으로 표시됩니다.
+            </div>
+            <div id="cableResult" hidden>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th id="cablePinHeading">CN2</th>
+                      <th>Name</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cablePinRows"></tbody>
+                </table>
+              </div>
+              <textarea id="cableTsv" readonly hidden></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="diagnose" role="tabpanel">
+        <div class="layout">
+          <div class="card">
+            <h2>디스플레이 문제 진단</h2>
+            <div class="grid">
+              <label
+                >증상
+                <div class="field">
+                  <select id="diagSymptom">
+                    <option value="blackout">화면이 간헐적으로 꺼짐</option>
+                    <option value="noDisplay">화면이 전혀 나오지 않음</option>
+                    <option value="flicker">깜빡임·노이즈·깨짐</option>
+                    <option value="resolution">
+                      해상도·주사율이 잘못 인식됨
+                    </option>
+                    <option value="color">색상·밝기가 이상함</option>
+                    <option value="wake">절전 후 화면이 복귀하지 않음</option>
+                  </select>
+                </div></label
+              >
+              <label
+                >인터페이스
+                <div class="field">
+                  <select id="diagInterface">
+                    <option>DisplayPort</option>
+                    <option>HDMI</option>
+                    <option>eDP</option>
+                    <option>LVDS</option>
+                  </select>
+                </div></label
+              >
+            </div>
+            <div class="notice" id="diagIntro" style="margin-top: 14px"></div>
+            <h3>점검 진행률</h3>
+            <div class="gauge"><div id="diagGauge"></div></div>
+            <div class="status" id="diagStatus">
+              <span class="dot"></span><span></span>
+            </div>
+            <div class="actions" style="margin-top: 14px">
+              <button class="action primary" id="copyDiagnosis">
+                점검 순서 복사
+              </button>
+              <button class="action" id="resetDiagnosis">체크 초기화</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>권장 점검 순서</h2>
+            <div class="diag-list" id="diagSteps"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">모든 계산과 분석은 브라우저 안에서만 처리됩니다.</div>
+    </main>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id),
+          num = (id) => Number($(id).value) || 0,
+          fmt = (n, d = 3) =>
+            Number.isFinite(n)
+              ? n.toLocaleString("en-US", {
+                  maximumFractionDigits: d,
+                  minimumFractionDigits: d,
+                })
+              : "—";
+        const tabButtons = [...document.querySelectorAll(".tab")];
+        function openTab(id) {
+          tabButtons.forEach((b) =>
+            b.setAttribute("aria-selected", String(b.dataset.tab === id)),
+          );
+          document
+            .querySelectorAll(".panel")
+            .forEach((p) => p.classList.toggle("active", p.id === id));
+        }
+        tabButtons.forEach((b) =>
+          b.addEventListener("click", () => openTab(b.dataset.tab)),
+        );
+        // 등록된 표준 모드는 규격값을 사용하고, 그 외 패널은 CVT-RB 기반값을 계산합니다.
+        const automaticTimings = {
+          "640x480@60": [16, 96, 48, 10, 2, 33, "-", "-", "VESA DMT"],
+          "800x600@60": [40, 128, 88, 1, 4, 23, "+", "+", "VESA DMT"],
+          "1024x768@60": [24, 136, 160, 3, 6, 29, "-", "-", "VESA DMT"],
+          "1280x720@60": [110, 40, 220, 5, 5, 20, "+", "+", "CTA-861"],
+          "1280x1024@60": [48, 112, 248, 1, 3, 38, "+", "+", "VESA DMT"],
+          "1366x768@60": [70, 143, 213, 3, 3, 24, "+", "+", "DMT 호환 모드"],
+          "1920x1080@24": [638, 44, 148, 4, 5, 36, "+", "+", "CTA-861"],
+          "1920x1080@30": [88, 44, 148, 4, 5, 36, "+", "+", "CTA-861"],
+          "1920x1080@50": [528, 44, 148, 4, 5, 36, "+", "+", "CTA-861"],
+          "1920x1080@60": [88, 44, 148, 4, 5, 36, "+", "+", "CTA-861"],
+          "1920x1200@60": [48, 32, 80, 3, 6, 26, "+", "-", "VESA CVT-RB"],
+          "2560x1440@60": [48, 32, 80, 3, 5, 33, "+", "-", "VESA CVT-RB"],
+          "3840x2160@24": [1276, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+          "3840x2160@25": [1056, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+          "3840x2160@30": [176, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+          "3840x2160@50": [1056, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+          "3840x2160@60": [176, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+          "3840x2160@120": [176, 88, 296, 8, 10, 72, "+", "+", "CTA-861"],
+        };
+
+        let autoTimingEnabled = true;
+        const autoControl = document.createElement("div");
+        autoControl.className = "notice";
+        autoControl.style.marginTop = "12px";
+        autoControl.innerHTML = `
+          <label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:12px">
+            <input id="autoTiming" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--blue)">
+            Active/Refresh 입력 시 Porch·Sync·Polarity 자동 설정
+          </label>
+          <div id="autoTimingInfo" style="margin-top:7px;color:var(--muted)">1920×1080 @ 60 Hz · CTA-861 표준값</div>
+        `;
+        $("timingPresets").after(autoControl);
+
+        function normalizeRefresh(value) {
+          const rates = [24, 25, 30, 50, 60, 75, 100, 120, 144, 165, 240];
+          const nearest = rates.reduce((best, rate) =>
+            Math.abs(rate - value) < Math.abs(best - value) ? rate : best,
+          );
+          return Math.abs(nearest - value) <= 0.15 ? nearest : null;
+        }
+
+        function clearAutomaticFields() {
+          ["hFront", "hSync", "hBack", "vFront", "vSync", "vBack"].forEach(
+            (id) => ($(id).value = ""),
+          );
+        }
+
+        function calculateCvtRbTiming(width, height, refreshRate) {
+          // CVT Reduced Blanking v1의 고정 H blank(160 px)와 최소 V blank
+          // 시간(460 us)을 사용한 엔지니어링 근사값입니다.
+          const hFront = 48;
+          const hSync = 32;
+          const hBack = 80;
+          const aspect = width / height;
+          let vSync = 5;
+          if (Math.abs(aspect - 4 / 3) < 0.03) vSync = 4;
+          else if (Math.abs(aspect - 16 / 10) < 0.03) vSync = 6;
+          else if (Math.abs(aspect - 5 / 4) < 0.03) vSync = 7;
+          const vFront = 3;
+          const blankFraction = refreshRate * 0.00046;
+          const calculatedVBlank =
+            blankFraction < 1
+              ? Math.ceil(
+                  ((height + vFront) * blankFraction) / (1 - blankFraction),
+                )
+              : 0;
+          const vBlank = Math.max(vFront + vSync + 6, calculatedVBlank);
+          const vBack = vBlank - vFront - vSync;
+          return [
+            hFront,
+            hSync,
+            hBack,
+            vFront,
+            vSync,
+            vBack,
+            "+",
+            "-",
+            "CVT-RB 기반 계산값",
+          ];
+        }
+
+        function nearestStandardMode(width, height, refreshRate) {
+          return Object.keys(automaticTimings)
+            .map((key) => {
+              const match = key.match(/^(\d+)x(\d+)@(\d+)$/);
+              return {
+                width: Number(match[1]),
+                height: Number(match[2]),
+                rate: Number(match[3]),
+              };
+            })
+            .reduce((best, mode) => {
+              const score =
+                Math.abs(mode.width - width) +
+                Math.abs(mode.height - height) * 2 +
+                Math.abs(mode.rate - refreshRate) * 20;
+              return !best || score < best.score ? { ...mode, score } : best;
+            }, null);
+        }
+
+        function rejectAutomaticTiming(message, width, height, refreshRate) {
+          clearAutomaticFields();
+          const nearest = nearestStandardMode(width, height, refreshRate);
+          autoControl.className = "notice error";
+          $("autoTimingInfo").textContent = nearest
+            ? `⚠ ${message} · 가까운 표준 모드: ${nearest.width}×${nearest.height} @ ${nearest.rate} Hz`
+            : `⚠ ${message}`;
+          return false;
+        }
+
+        function applyAutomaticTiming() {
+          if (!autoTimingEnabled) return false;
+          const width = num("hActive"),
+            height = num("vActive"),
+            refreshRate = num("refresh");
+          if (!Number.isInteger(width) || !Number.isInteger(height))
+            return rejectAutomaticTiming(
+              "Active는 정수로 입력해 주세요",
+              width,
+              height,
+              refreshRate,
+            );
+          if (width < 320 || width > 8192 || height < 200 || height > 4320)
+            return rejectAutomaticTiming(
+              "지원 범위를 벗어난 해상도입니다",
+              width,
+              height,
+              refreshRate,
+            );
+          if (refreshRate < 23 || refreshRate > 240)
+            return rejectAutomaticTiming(
+              "Refresh Rate는 23~240 Hz 범위로 입력해 주세요",
+              width,
+              height,
+              refreshRate,
+            );
+
+          const rateKey = normalizeRefresh(refreshRate);
+          const key = rateKey === null ? "" : `${width}x${height}@${rateKey}`;
+          const standardTiming = automaticTimings[key];
+          const timing =
+            standardTiming ||
+            calculateCvtRbTiming(width, height, refreshRate);
+
+          const [
+            hFront,
+            hSync,
+            hBack,
+            vFront,
+            vSync,
+            vBack,
+            hPol,
+            vPol,
+            source,
+          ] = timing;
+          $("hFront").value = hFront;
+          $("hSync").value = hSync;
+          $("hBack").value = hBack;
+          $("vFront").value = vFront;
+          $("vSync").value = vSync;
+          $("vBack").value = vBack;
+          $("hPol").value = hPol === "+" ? "Positive (+)" : "Negative (-)";
+          $("vPol").value = vPol === "+" ? "Positive (+)" : "Negative (-)";
+          if (standardTiming) {
+            autoControl.className = "notice";
+            $("autoTimingInfo").textContent =
+              `${width}×${height} @ ${refreshRate} Hz · ${source} 표준값`;
+          } else {
+            const alignmentNote =
+              width % 8 === 0
+                ? ""
+                : " · H Active가 CVT의 8픽셀 단위가 아님";
+            autoControl.className = "notice warn";
+            $("autoTimingInfo").textContent =
+              `⚠ VESA/CTA 표준 모드 아님 · ${source}${alignmentNote} · 패널 사양서 확인 필요`;
+          }
+          return true;
+        }
+        $("autoTiming").addEventListener("change", (event) => {
+          autoTimingEnabled = event.target.checked;
+          if (autoTimingEnabled) {
+            applyAutomaticTiming();
+            calcTiming();
+          } else {
+            $("autoTimingInfo").textContent = "수동 입력 모드";
+          }
+        });
+
+        const presets = {
+          "FHD 60": [1920, 88, 44, 148, 1080, 4, 5, 36, 60],
+          "QHD 60": [2560, 48, 32, 80, 1440, 3, 5, 33, 60],
+          "4K 60": [3840, 176, 88, 296, 2160, 8, 10, 72, 60],
+          "4K 120": [3840, 176, 88, 296, 2160, 8, 10, 72, 120],
+        };
+        Object.entries(presets).forEach(([name, v]) => {
+          const b = document.createElement("button");
+          b.className = "pill";
+          b.textContent = name;
+          b.onclick = () => {
+            [
+              "hActive",
+              "hFront",
+              "hSync",
+              "hBack",
+              "vActive",
+              "vFront",
+              "vSync",
+              "vBack",
+              "refresh",
+            ].forEach((id, i) => ($(id).value = v[i]));
+            applyAutomaticTiming();
+            calcTiming();
+          };
+          $("timingPresets").appendChild(b);
+        });
+        function makeBar(id, vals) {
+          const classes = ["active-seg", "front-seg", "sync-seg", "back-seg"];
+          $(id).innerHTML = vals
+            .map(
+              (v, i) =>
+                `<span class="seg ${classes[i]}" style="flex:${Math.max(v, 0)}" title="${v}"></span>`,
+            )
+            .join("");
+        }
+        function calcTiming() {
+          const h = [num("hActive"), num("hFront"), num("hSync"), num("hBack")],
+            v = [num("vActive"), num("vFront"), num("vSync"), num("vBack")],
+            ht = h.reduce((a, b) => a + b, 0),
+            vt = v.reduce((a, b) => a + b, 0),
+            r = num("refresh"),
+            pc = (ht * vt * r) / 1e6,
+            hf = (vt * r) / 1000,
+            duty = ht && vt ? ((h[0] * v[0]) / (ht * vt)) * 100 : 0;
+          $("pixelClock").innerHTML = `${fmt(pc)} <small>MHz</small>`;
+          $("hFreq").innerHTML = `${fmt(hf)} <small>kHz</small>`;
+          $("totals").textContent = `${ht} × ${vt}`;
+          $("activeDuty").innerHTML = `${fmt(duty, 2)} <small>%</small>`;
+          makeBar("hBar", h);
+          makeBar("vBar", v);
+          const ok = h[0] > 0 && v[0] > 0 && h[2] > 0 && v[2] > 0 && r > 0;
+          $("timingStatus").className = "status " + (ok ? "ok" : "bad");
+          $("timingStatus").lastElementChild.textContent = ok
+            ? `${h[0]} × ${v[0]} @ ${fmt(r, 3)} Hz · ${$("hPol").value[0]}/${$("vPol").value[0]} Sync`
+            : "Active, Sync width, Refresh rate는 0보다 커야 합니다.";
+          return { h, v, ht, vt, r, pc, hf, duty };
+        }
+        document
+          .querySelectorAll("#timing input,#timing select")
+          .forEach((element) => {
+            element.addEventListener("input", () => {
+              if (["hActive", "vActive", "refresh"].includes(element.id)) {
+                applyAutomaticTiming();
+              } else if (
+                [
+                  "hFront",
+                  "hSync",
+                  "hBack",
+                  "vFront",
+                  "vSync",
+                  "vBack",
+                  "hPol",
+                  "vPol",
+                ].includes(element.id) &&
+                document.activeElement === element
+              ) {
+                autoTimingEnabled = false;
+                $("autoTiming").checked = false;
+                $("autoTimingInfo").textContent = "수동 입력 모드";
+              }
+              calcTiming();
+            });
+          });
+        $("sendToDp").onclick = () => {
+          $("dpClock").value = calcTiming().pc.toFixed(6);
+          openTab("dp");
+          calcDp();
+        };
+        $("copyTiming").onclick = async () => {
+          const t = calcTiming(),
+            s = `${t.h[0]}x${t.v[0]} @ ${t.r} Hz\nTotal: ${t.ht}x${t.vt}\nPixel Clock: ${t.pc.toFixed(3)} MHz\nH Frequency: ${t.hf.toFixed(3)} kHz`;
+          await navigator.clipboard.writeText(s);
+          $("copyTiming").textContent = "복사됨";
+          setTimeout(() => ($("copyTiming").textContent = "결과 복사"), 1200);
+        };
+        const links = [
+          ["RBR 1-lane", 1.62, 0.8, 1],
+          ["RBR 2-lane", 1.62, 0.8, 2],
+          ["HBR 1-lane", 2.7, 0.8, 1],
+          ["RBR 4-lane", 1.62, 0.8, 4],
+          ["HBR 2-lane", 2.7, 0.8, 2],
+          ["HBR2 1-lane", 5.4, 0.8, 1],
+          ["HBR 4-lane", 2.7, 0.8, 4],
+          ["HBR2 2-lane", 5.4, 0.8, 2],
+          ["HBR3 2-lane", 8.1, 0.8, 2],
+          ["HBR2 4-lane", 5.4, 0.8, 4],
+          ["UHBR10 2-lane", 10, 0.969696, 2],
+          ["HBR3 4-lane", 8.1, 0.8, 4],
+          ["UHBR13.5 2-lane", 13.5, 0.969696, 2],
+          ["UHBR10 4-lane", 10, 0.969696, 4],
+          ["UHBR20 2-lane", 20, 0.969696, 2],
+          ["UHBR13.5 4-lane", 13.5, 0.969696, 4],
+          ["UHBR20 4-lane", 20, 0.969696, 4],
+        ];
+        function calcDp() {
+          const [rate, eff] = $("linkRate").value.split("|").map(Number),
+            lanes = num("lanes"),
+            clock = num("dpClock"),
+            dsc = num("dsc"),
+            bpp = dsc || num("bpc") * num("colorFormat"),
+            raw = (clock * bpp) / 1000,
+            required = raw * (1 + num("margin") / 100),
+            capacity = rate * eff * lanes,
+            util = capacity ? (required / capacity) * 100 : Infinity,
+            head = capacity - required;
+          $("requiredBw").innerHTML = `${fmt(required)} <small>Gbps</small>`;
+          $("capacityBw").innerHTML = `${fmt(capacity)} <small>Gbps</small>`;
+          $("utilization").innerHTML = `${fmt(util, 1)} <small>%</small>`;
+          $("headroom").innerHTML = `${fmt(head)} <small>Gbps</small>`;
+          const gauge = $("budgetGauge");
+          gauge.style.width = Math.min(util, 100) + "%";
+          const status = $("dpStatus");
+          let cls = "ok",
+            msg = `PASS · ${fmt(100 - util, 1)}%의 링크 여유가 있습니다.`;
+          if (util > 100) {
+            cls = "bad";
+            msg = `FAIL · ${fmt(required - capacity)} Gbps가 부족합니다.`;
+          } else if (util > 85) {
+            cls = "warn";
+            msg = `주의 · 사용률이 ${fmt(util, 1)}%로 여유가 작습니다.`;
+          }
+          status.className = "status " + cls;
+          status.lastElementChild.textContent = msg;
+          gauge.style.background =
+            util > 100
+              ? "var(--red)"
+              : util > 85
+                ? "var(--amber)"
+                : "var(--green)";
+          const min = links.find((x) => x[1] * x[2] * x[3] >= required);
+          $("minimumLink").textContent = min
+            ? `${min[0]} · 유효 ${fmt(min[1] * min[2] * min[3])} Gbps 이상`
+            : "표준 DP 링크 범위 내에서 지원 불가";
+          return { required, capacity, util, head, bpp };
+        }
+        document
+          .querySelectorAll("#dp input,#dp select")
+          .forEach((e) => e.addEventListener("input", calcDp));
+        function hexToBytes(text) {
+          const prefixedTokens = text.match(/0x[0-9a-f]{1,2}\b/gi);
+          if (prefixedTokens?.length) {
+            return Uint8Array.from(prefixedTokens, (token) =>
+              parseInt(token.slice(2), 16),
+            );
+          }
+          const compact = text.replace(/[\s,;]+/g, "");
+          if (/^[0-9a-f]+$/i.test(compact)) {
+            if (compact.length % 2)
+              throw Error("Hex 문자의 개수가 홀수입니다.");
+            return Uint8Array.from(
+              compact.match(/.{2}/g).map((value) => parseInt(value, 16)),
+            );
+          }
+          const tokens = text.match(/\b[0-9a-f]{2}\b/gi) || [];
+          if (!tokens.length) return new Uint8Array();
+          return Uint8Array.from(
+            tokens.map((value) => parseInt(value, 16)),
+          );
+        }
+        function formatHexBytes(bytes) {
+          const lines = [];
+          for (let index = 0; index < bytes.length; index += 16) {
+            lines.push(
+              Array.from(bytes.slice(index, index + 16), (value) =>
+                value.toString(16).padStart(2, "0").toUpperCase(),
+              ).join(" "),
+            );
+          }
+          return lines.join("\n");
+        }
+        function maker(b8, b9) {
+          const n = (b8 << 8) | b9;
+          return String.fromCharCode(
+            ((n >> 10) & 31) + 64,
+            ((n >> 5) & 31) + 64,
+            (n & 31) + 64,
+          );
+        }
+        const vicMap = {
+          1: "640×480p60",
+          2: "720×480p60",
+          4: "1280×720p60",
+          5: "1920×1080i60",
+          16: "1920×1080p60",
+          17: "720×576p50",
+          19: "1280×720p50",
+          20: "1920×1080i50",
+          31: "1920×1080p50",
+          32: "1920×1080p24",
+          33: "1920×1080p25",
+          34: "1920×1080p30",
+          93: "3840×2160p24",
+          94: "3840×2160p25",
+          95: "3840×2160p30",
+          96: "3840×2160p50",
+          97: "3840×2160p60",
+          98: "4096×2160p24",
+          101: "4096×2160p50",
+          102: "4096×2160p60",
+          117: "3840×2160p100",
+          118: "3840×2160p120",
+        };
+        function parseDtd(b, o) {
+          const p = (b[o] | (b[o + 1] << 8)) * 0.01;
+          if (!p) return null;
+          const ha = b[o + 2] | ((b[o + 4] & 0xf0) << 4),
+            hb = b[o + 3] | ((b[o + 4] & 15) << 8),
+            va = b[o + 5] | ((b[o + 7] & 0xf0) << 4),
+            vb = b[o + 6] | ((b[o + 7] & 15) << 8),
+            ht = ha + hb,
+            vt = va + vb;
+          return {
+            ha,
+            va,
+            ht,
+            vt,
+            p,
+            refresh: ht && vt ? (p * 1e6) / (ht * vt) : 0,
+          };
+        }
+        function parseDisplayProductName(bytes) {
+          for (let offset = 54; offset <= 108; offset += 18) {
+            const isMonitorDescriptor =
+              bytes[offset] === 0x00 &&
+              bytes[offset + 1] === 0x00 &&
+              bytes[offset + 2] === 0x00;
+            if (!isMonitorDescriptor || bytes[offset + 3] !== 0xfc) continue;
+            const name = Array.from(bytes.slice(offset + 5, offset + 18))
+              .filter((value) => value !== 0x00 && value !== 0x0a && value !== 0x0d)
+              .map((value) =>
+                value >= 0x20 && value <= 0x7e
+                  ? String.fromCharCode(value)
+                  : "�",
+              )
+              .join("")
+              .trim();
+            if (name) return name;
+          }
+          return null;
+        }
+        function parseEdid(bytes) {
+          if (bytes.length < 128)
+            throw Error("EDID는 최소 128바이트여야 합니다.");
+          const header = [0, 255, 255, 255, 255, 255, 255, 0];
+          if (!header.every((x, i) => bytes[i] === x))
+            throw Error(
+              "EDID 헤더(00 FF FF FF FF FF FF 00)가 올바르지 않습니다.",
+            );
+          const extCount = bytes[126],
+            expected = (extCount + 1) * 128,
+            checks = [],
+            dtds = [],
+            tags = [];
+          for (let o = 0; o + 127 < bytes.length; o += 128)
+            checks.push(
+              bytes.slice(o, o + 128).reduce((a, v) => a + v, 0) % 256 === 0,
+            );
+          for (let o = 54; o <= 108; o += 18) {
+            const d = parseDtd(bytes, o);
+            if (d) dtds.push(d);
+          }
+          for (let e = 1; e <= extCount && e * 128 + 127 < bytes.length; e++) {
+            const base = e * 128;
+            if (bytes[base] !== 0x02) {
+              tags.push(
+                `Extension 0x${bytes[base].toString(16).padStart(2, "0").toUpperCase()}`,
+              );
+              continue;
+            }
+            tags.push("CTA-861");
+            const end = bytes[base + 2] || 127;
+            let i = base + 4;
+            while (i < base + end) {
+              const head = bytes[i++],
+                type = head >> 5,
+                len = head & 31,
+                data = bytes.slice(i, i + len);
+              if (type === 1) tags.push("Audio");
+              if (type === 2)
+                data.forEach((v) =>
+                  tags.push(vicMap[v & 127] || `VIC ${v & 127}`),
+                );
+              if (type === 3) {
+                const oui =
+                  data.length >= 3
+                    ? (data[2] << 16) | (data[1] << 8) | data[0]
+                    : 0;
+                tags.push(
+                  oui === 0x000c03
+                    ? "HDMI VSDB"
+                    : oui === 0xc45dd8
+                      ? "HDMI Forum VSDB"
+                      : "Vendor block",
+                );
+              }
+              if (type === 4) tags.push("Speaker allocation");
+              if (type === 7 && data.length) {
+                const ex = data[0];
+                if (ex === 0x05) tags.push("Colorimetry");
+                if (ex === 0x06) tags.push("HDR static metadata");
+                if (ex === 0x0e) tags.push("YCbCr 4:2:0 video");
+                if (ex === 0x0f) tags.push("YCbCr 4:2:0 map");
+                if (ex === 0x1a) tags.push("Adaptive-Sync");
+              }
+              i += len;
+            }
+            for (let o = base + end; o <= base + 109; o += 18) {
+              const d = parseDtd(bytes, o);
+              if (d) dtds.push(d);
+            }
+          }
+          const digital = !!(bytes[20] & 128),
+            w = bytes[21],
+            h = bytes[22],
+            gamma = bytes[23] === 255 ? null : (bytes[23] + 100) / 100;
+          return {
+            maker: maker(bytes[8], bytes[9]),
+            displayName: parseDisplayProductName(bytes),
+            product:
+              "0x" +
+              ((bytes[11] << 8) | bytes[10])
+                .toString(16)
+                .padStart(4, "0")
+                .toUpperCase(),
+            serial:
+              ((bytes[15] << 24) |
+                (bytes[14] << 16) |
+                (bytes[13] << 8) |
+                bytes[12]) >>>
+              0,
+            week: bytes[16],
+            year: bytes[17] + 1990,
+            version: `${bytes[18]}.${bytes[19]}`,
+            extCount,
+            expected,
+            checks,
+            dtds,
+            tags: [...new Set(tags)],
+            digital,
+            w,
+            h,
+            gamma,
+            length: bytes.length,
+          };
+        }
+        let lastReport = null;
+        let lastEdidBytes = null;
+        function showEdid(report) {
+          lastReport = report;
+          $("edidEmpty").hidden = true;
+          $("edidResult").hidden = false;
+          $("edidDisplayName").textContent = report.displayName || "없음";
+          $("edidMaker").textContent = report.maker;
+          $("edidProduct").textContent = report.product;
+          $("edidVersion").textContent = report.version;
+          $("edidExt").textContent = report.extCount;
+          $("edidTags").innerHTML = [
+            report.digital ? "Digital input" : "Analog input",
+            `${report.week}주 / ${report.year}`,
+            report.w && report.h ? `${report.w} × ${report.h} cm` : null,
+            report.gamma ? `Gamma ${report.gamma.toFixed(2)}` : null,
+            ...report.tags,
+          ]
+            .filter(Boolean)
+            .map((x) => `<span class="tag">${x}</span>`)
+            .join("");
+          $("dtdRows").innerHTML = report.dtds.length
+            ? report.dtds
+                .map(
+                  (d) =>
+                    `<tr><td>${d.ha} × ${d.va}</td><td>${fmt(d.refresh, 3)} Hz</td><td>${fmt(d.p, 3)} MHz</td><td>${d.ht} × ${d.vt}</td></tr>`,
+                )
+                .join("")
+            : '<tr><td colspan="4">Detailed Timing Descriptor 없음</td></tr>';
+          const issues = [];
+          if (report.length < report.expected)
+            issues.push(
+              `Extension 데이터 부족: ${report.expected}바이트 중 ${report.length}바이트`,
+            );
+          report.checks.forEach((ok, i) => {
+            if (!ok) issues.push(`Block ${i} 체크섬 오류`);
+          });
+          $("edidValidation").className =
+            "notice " + (issues.length ? "error" : "");
+          $("edidValidation").textContent = issues.length
+            ? issues.join(" · ")
+            : `모든 ${report.checks.length}개 블록의 체크섬이 정상입니다.`;
+          $("edidMessage").className = "notice";
+          $("edidMessage").textContent =
+            `${report.length}바이트를 분석했습니다.`;
+        }
+        function formatCBytes(bytes) {
+          const lines = [];
+          for (let index = 0; index < bytes.length; index += 16) {
+            const line = Array.from(
+              bytes.slice(index, index + 16),
+              (value) =>
+                `0x${value.toString(16).padStart(2, "0").toUpperCase()}`,
+            ).join(", ");
+            lines.push(index + 16 < bytes.length ? `${line},` : line);
+          }
+          return lines.join("\n");
+        }
+
+        function downloadEdid(bytes, filename, mimeType, asText = false) {
+          if (!bytes?.length) return;
+          const content = asText ? formatHexBytes(bytes) : bytes;
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        function analyze() {
+          try {
+            const b = hexToBytes($("edidHex").value);
+            lastEdidBytes = b;
+            $("edidHex").value = formatHexBytes(b);
+            $("edidCCode").value = formatCBytes(b);
+            $("cCodePanel").hidden = false;
+            showEdid(parseEdid(b));
+          } catch (e) {
+            $("edidMessage").className = "notice error";
+            $("edidMessage").textContent = e.message;
+          }
+        }
+        $("analyzeEdid").onclick = analyze;
+        $("clearEdid").onclick = () => {
+          $("edidHex").value = "";
+          $("edidResult").hidden = true;
+          $("edidEmpty").hidden = false;
+          lastReport = null;
+          lastEdidBytes = null;
+          $("edidCCode").value = "";
+          $("cCodePanel").hidden = true;
+          $("edidMessage").className = "notice";
+          $("edidMessage").textContent =
+            "128바이트 Base EDID와 CTA-861 Extension을 분석할 수 있습니다.";
+        };
+        const sample =
+          "00 FF FF FF FF FF FF 00 4C 2D FA 0C 34 32 31 30 0C 1C 01 03 80 35 1E 78 2A 05 25 A5 56 50 A0 27 0D 50 54 BF EF 80 71 4F 81 00 81 40 81 80 95 00 A9 C0 B3 00 01 01 02 3A 80 18 71 38 2D 40 58 2C 45 00 0F 28 21 00 00 1E 00 00 00 FD 00 32 4B 1E 51 11 00 0A 20 20 20 20 20 20 00 00 00 FC 00 44 49 53 50 4C 41 59 20 54 4F 4F 4C 0A 00 00 00 FF 00 48 39 4E 51 33 30 30 30 30 30 0A 20 20 01 DD 02 03 1A F1 47 90 04 1F 13 03 12 23 09 07 07 83 01 00 00 65 03 0C 00 10 00 02 3A 80 18 71 38 2D 40 58 2C 45 00 0F 28 21 00 00 1E 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00";
+        const validSample =
+          "00 FF FF FF FF FF FF 00 4C 2D FA 0C 34 32 31 30 0C 1C 01 03 80 35 1E 78 2A 05 25 A5 56 50 A0 27 0D 50 54 BF EF 80 71 4F 81 00 81 40 81 80 95 00 A9 C0 B3 00 01 01 02 3A 80 18 71 38 2D 40 58 2C 45 00 0F 28 21 00 00 1E 00 00 00 FD 00 32 4B 1E 51 11 00 0A 20 20 20 20 20 20 00 00 00 FC 00 44 49 53 50 4C 41 59 20 54 4F 4F 4C 0A 00 00 00 FF 00 48 39 4E 51 33 30 30 30 30 30 0A 20 20 00 5B";
+        $("loadSample").onclick = () => {
+          $("edidHex").value = validSample;
+          analyze();
+        };
+        async function loadFile(file) {
+          const rawBytes = new Uint8Array(await file.arrayBuffer());
+          const decodedText = new TextDecoder("utf-8").decode(rawBytes);
+          const textTokens = decodedText.match(/\b[0-9A-Fa-f]{2}\b/g) || [];
+          const edidHeader = ["00", "FF", "FF", "FF", "FF", "FF", "FF", "00"];
+          const isHexText =
+            textTokens.length >= 128 &&
+            textTokens.length % 128 === 0 &&
+            edidHeader.every(
+              (value, index) => textTokens[index]?.toUpperCase() === value,
+            );
+
+          // .ddc처럼 ASCII Hex로 저장된 파일과 순수 바이너리 파일을 자동 구분합니다.
+          const edidBytes = isHexText
+            ? Uint8Array.from(textTokens, (value) => parseInt(value, 16))
+            : rawBytes;
+
+          $("edidHex").value = Array.from(edidBytes, (value) =>
+            value.toString(16).padStart(2, "0").toUpperCase(),
+          )
+            .join(" ")
+            .replace(/((?:[0-9A-F]{2} ){15}[0-9A-F]{2}) /g, "$1\n");
+
+          $("edidMessage").className = "notice";
+          $("edidMessage").textContent = `${file.name} · ${
+            isHexText ? "Hex 텍스트" : "바이너리"
+          } 형식 감지`;
+          analyze();
+        }
+        $("edidFile").onchange = (e) =>
+          e.target.files[0] && loadFile(e.target.files[0]);
+        const dz = $("dropZone");
+        ["dragenter", "dragover"].forEach((x) =>
+          dz.addEventListener(x, (e) => {
+            e.preventDefault();
+            dz.classList.add("drag");
+          }),
+        );
+        ["dragleave", "drop"].forEach((x) =>
+          dz.addEventListener(x, (e) => {
+            e.preventDefault();
+            dz.classList.remove("drag");
+          }),
+        );
+        dz.addEventListener(
+          "drop",
+          (e) => e.dataTransfer.files[0] && loadFile(e.dataTransfer.files[0]),
+        );
+        $("copyCCode").onclick = async () => {
+          if (!lastEdidBytes) return;
+          await navigator.clipboard.writeText(formatCBytes(lastEdidBytes));
+          $("copyCCode").textContent = "복사됨";
+          setTimeout(() => ($("copyCCode").textContent = "0x 형식 복사"), 1200);
+        };
+        $("copyHexData").onclick = async () => {
+          if (!lastEdidBytes) return;
+          await navigator.clipboard.writeText(formatHexBytes(lastEdidBytes));
+          $("copyHexData").textContent = "복사됨";
+          setTimeout(() => ($("copyHexData").textContent = "Hex 복사"), 1200);
+        };
+        $("downloadEdidBin").onclick = () =>
+          downloadEdid(
+            lastEdidBytes,
+            "edid.bin",
+            "application/octet-stream",
+          );
+        $("downloadEdidDdc").onclick = () =>
+          downloadEdid(lastEdidBytes, "edid.ddc", "text/plain", true);
+
+        $("copyEdid").onclick = async () => {
+          if (!lastReport) return;
+          await navigator.clipboard.writeText(
+            JSON.stringify(lastReport, null, 2),
+          );
+          $("copyEdid").textContent = "복사됨";
+          setTimeout(
+            () => ($("copyEdid").textContent = "분석 결과 복사"),
+            1200,
+          );
+        };
+        let cablePins = [];
+        const pdfJsModuleUrl =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
+        const pdfJsWorkerUrl =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+
+        function groupPdfTextLines(items) {
+          const lines = [];
+          items
+            .filter((item) => item.str?.trim())
+            .forEach((item) => {
+              const x = item.transform[4];
+              const y = item.transform[5];
+              let line = lines.find((candidate) => Math.abs(candidate.y - y) < 2.5);
+              if (!line) {
+                line = { y, parts: [] };
+                lines.push(line);
+              }
+              line.parts.push({ x, text: item.str.trim() });
+            });
+          return lines
+            .sort((a, b) => b.y - a.y)
+            .map((line) =>
+              line.parts
+                .sort((a, b) => a.x - b.x)
+                .map((part) => part.text)
+                .join(" ")
+                .replace(/\s+/g, " ")
+                .trim(),
+            );
+        }
+
+        function parsePinLines(lines) {
+          const pins = new Map();
+          lines.forEach((line) => {
+            const match = line.match(/^\s*(\d{1,3})\s+(.+)$/);
+            if (!match) return;
+            const pin = Number(match[1]);
+            if (pin < 1 || pin > 200 || pins.has(pin)) return;
+            const tokens = match[2].trim().split(/\s+/);
+            let name = tokens.shift() || "";
+            while (tokens.length) {
+              const next = tokens[0];
+              const splitChannelNumber =
+                /^(?:RIN|RXIN|TXIN|R|RX|TX)$/i.test(name) &&
+                /^\d+[+-]?$/.test(next);
+              const splitPolarity =
+                /^[A-Za-z][A-Za-z0-9_/.]*\d*$/i.test(name) &&
+                /^[+-]$/.test(next);
+              if (!splitChannelNumber && !splitPolarity) break;
+              name += tokens.shift();
+            }
+            if (!/^[A-Za-z][A-Za-z0-9_+\-/.]*$/.test(name)) return;
+            pins.set(pin, name.toUpperCase());
+          });
+          return [...pins]
+            .map(([pin, name]) => ({ pin, name }))
+            .sort((a, b) => a.pin - b.pin);
+        }
+
+        function canonicalCableSignal(value) {
+          const name = String(value)
+            .toUpperCase()
+            .replace(/\s+/g, "")
+            .replace(/[−–—]/g, "-");
+          let match = name.match(/^TXD([0-3])([PN])$/);
+          if (match)
+            return `RXIN${match[1]}${match[2] === "P" ? "+" : "-"}`;
+          match = name.match(/^TXG([0-3])([PN])$/);
+          if (match)
+            return `RXIN${Number(match[1]) + 4}${match[2] === "P" ? "+" : "-"}`;
+          match = name.match(/^TX(?:D|C)C(?:LK)?([PN])$/);
+          if (match) return `RXCKIN1${match[1] === "P" ? "+" : "-"}`;
+          match = name.match(/^TXGC(?:LK)?([PN])$/);
+          if (match) return `RXCKIN2${match[1] === "P" ? "+" : "-"}`;
+          match = name.match(/^RIN(\d+)([+-])$/);
+          if (match) return `RXIN${match[1]}${match[2]}`;
+          match = name.match(/^RXIN([AB])(\d+)([+-])$/);
+          if (match)
+            return `RXIN${Number(match[2]) + (match[1] === "B" ? 4 : 0)}${match[3]}`;
+          match = name.match(/^RX([OE])(\d+)([+-])$/);
+          if (match)
+            return `RXIN${Number(match[2]) + (match[1] === "E" ? 4 : 0)}${match[3]}`;
+          match = name.match(/^RX(?:CLKIN|CKIN)([+-])$/);
+          if (match) return `RXCKIN1${match[1]}`;
+          match = name.match(/^RX(?:CLKIN|CKIN)([12])([+-])$/);
+          if (match) return `RXCKIN${match[1]}${match[2]}`;
+          match = name.match(/^RX([OE])(?:CLK|CK)(?:IN)?([+-])$/);
+          if (match)
+            return `RXCKIN${match[1] === "O" ? 1 : 2}${match[2]}`;
+          return name;
+        }
+
+        const boardProfiles = {
+          lvds: {
+            label: "LVDS 기본",
+            pins: `1 VCC
+2 VCC
+3 VCC
+19 RXIN0-
+18 RXIN0+
+7 GND
+16 RXIN1-
+15 RXIN1+
+14 GND
+13 RXIN2-
+12 RXIN2+
+17 GND
+9 RXIN3-
+8 RXIN3+
+11 RXCKIN-
+10 RXCKIN+
+24 GND
+30 RXIN4-
+29 RXIN4+
+28 RXIN5-
+27 RXIN5+
+26 RXIN6-
+25 RXIN6+
+21 RXIN7-
+20 RXIN7+
+23 RXCKIN2-
+22 RXCKIN2+`,
+          },
+          hr601: {
+            label: "HR601 EDP",
+            pins: `1 GND
+4 GND
+7 GND
+10 GND
+13 GND
+14 LANE3_P
+15 LANE3_N
+16 GND
+17 LANE2_P
+18 LANE2_N
+19 GND
+20 LANE1_P
+21 LANE1_N
+22 GND
+23 LANE0_P
+24 LANE0_N
+25 GND
+27 HPD
+31 AUX_CH_N
+32 AUX_CH_P
+48 VDD
+49 VDD
+50 VDD
+51 VDD`,
+          },
+          hr100e: {
+            label: "HR100E EDP 30P",
+            pins: `2 GND
+3 LANE1_N
+4 LANE1_P
+5 GND
+6 LANE0_N
+7 LANE0_P
+8 GND
+9 AUX_CH_P
+10 AUX_CH_N
+11 GND
+12 LCD_VCC
+13 LCD_VCC
+15 H_GND
+16 H_GND
+17 HPD
+18 H_GND`,
+          },
+          hiRh: {
+            label: "HI-RH EDP 40P",
+            pins: `2 VDD
+3 VDD
+8 NIND0-
+9 PIND0+
+10 GND
+11 NIND1-
+12 PIND1+
+13 GND
+14 NIND2-
+15 NIND2+
+16 GND
+17 CLKN-
+18 CLKP+
+19 GND
+20 NIND3-
+21 PIND3+
+22 GND
+25 GND
+28 GND
+31 GND
+32 GND`,
+          },
+        };
+
+        function parseBoardPinProfile() {
+          const profile =
+            boardProfiles[$("boardProfileSelect").value] || boardProfiles.lvds;
+          $("boardProfileHeading").textContent =
+            `CN1 (Board · ${profile.label})`;
+          return profile.pins
+            .split(/\r?\n/)
+            .map((line) =>
+              line.trim().match(/^(\d{1,3})[\s,\t]+([A-Za-z0-9_+\-/.]+)$/),
+            )
+            .filter(Boolean)
+            .map((match) => ({
+              pin: Number(match[1]),
+              name: match[2].toUpperCase(),
+              canonical: canonicalCableSignal(match[2]),
+            }));
+        }
+
+        function calculateCableMap() {
+          const boardPins = parseBoardPinProfile();
+          const panelPins = cablePins
+            .filter((item) => item.name !== "NC" && item.name !== "—")
+            .map((item) => ({
+              ...item,
+              canonical: canonicalCableSignal(item.name),
+            }));
+          const boardGrounds = boardPins.filter(
+            (item) => item.canonical === "GND",
+          );
+          const panelGrounds = panelPins.filter(
+            (item) => item.canonical === "GND",
+          );
+          const groundGroupSize = boardGrounds.length
+            ? Math.ceil(panelGrounds.length / boardGrounds.length)
+            : 0;
+          const usedPanelPins = new Set();
+          let groundIndex = 0;
+          const issues = [];
+          const rows = boardPins.flatMap((board) => {
+            if (board.canonical === "GND") {
+              const group = panelGrounds.slice(
+                groundIndex,
+                groundIndex + groundGroupSize,
+              );
+              groundIndex += groundGroupSize;
+              group.forEach((item) => usedPanelPins.add(item.pin));
+              if (!group.length) return [];
+              return [
+                {
+                  boardName: board.name,
+                  boardPin: board.pin,
+                  panelPin: group.map((item) => item.pin).join(", "),
+                  panelName: "GND",
+                },
+              ];
+            }
+            const panel = panelPins.find(
+              (item) =>
+                !usedPanelPins.has(item.pin) &&
+                item.canonical === board.canonical,
+            );
+            if (!panel) return [];
+            usedPanelPins.add(panel.pin);
+            return [
+              {
+                boardName: board.name,
+                boardPin: board.pin,
+                panelPin: panel.pin,
+                panelName: panel.name,
+              },
+            ];
+          });
+          panelPins
+            .filter((item) => !usedPanelPins.has(item.pin))
+            .forEach((item) => {
+              const opposite = item.canonical.endsWith("+")
+                ? item.canonical.slice(0, -1) + "-"
+                : item.canonical.endsWith("-")
+                  ? item.canonical.slice(0, -1) + "+"
+                  : "";
+              const oppositeBoard = opposite
+                ? boardPins.find((board) => board.canonical === opposite)
+                : null;
+              issues.push(
+                oppositeBoard
+                  ? `CN2 ${item.pin} ${item.name}: CN1 ${oppositeBoard.pin}에 반대 극성만 있음`
+                  : `CN2 ${item.pin} ${item.name}: 연결할 보드 핀 없음`,
+              );
+            });
+          const dataChannels = new Set(
+            panelPins
+              .map((item) => item.canonical.match(/^RXIN(\d+)[+-]$/))
+              .filter(Boolean)
+              .map((match) => Number(match[1])),
+          );
+          const dualLink =
+            [...dataChannels].some((channel) => channel >= 4) ||
+            panelPins.some((item) => /^RXCKIN2[+-]$/.test(item.canonical));
+          return {
+            rows,
+            issues,
+            mode: dualLink ? "Dual LVDS (2 Link)" : "Single LVDS (1 Link)",
+            channelCount: dataChannels.size,
+          };
+        }
+
+        function renderCableMap() {
+          if (!cablePins.length) return;
+          const connector = $("cableConnectorName").value.trim() || "CN2";
+          const { rows, issues, mode, channelCount } = calculateCableMap();
+          $("cableMapPanelHeading").textContent = connector;
+          $("cableLinkMode").textContent =
+            `${mode} · 데이터 채널 ${channelCount}개 자동 감지`;
+          $("cableMapRows").replaceChildren(
+            ...rows.map((item) => {
+              const row = document.createElement("tr");
+              [
+                item.boardName,
+                item.boardPin,
+                item.panelPin,
+                item.panelName,
+              ].forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+              });
+              return row;
+            }),
+          );
+          $("cableMapTsv").value = [
+            `Name\tCN1\t${connector}\tName`,
+            ...rows.map(
+              (item) =>
+                `${item.boardName}\t${item.boardPin}\t${item.panelPin}\t${item.panelName}`,
+            ),
+          ].join("\n");
+          $("cableMapMessage").className =
+            "notice " + (issues.length ? "error" : "");
+          $("cableMapMessage").textContent = issues.length
+            ? `확인 필요 · ${issues.join(" · ")}`
+            : "모든 사용 신호가 같은 채널과 극성으로 매칭되었습니다.";
+        }
+
+        function renderBoardPins() {
+          const boardPins = parseBoardPinProfile().sort(
+            (a, b) => a.pin - b.pin,
+          );
+          $("boardPinRows").replaceChildren(
+            ...boardPins.map((item) => {
+              const row = document.createElement("tr");
+              const pinCell = document.createElement("td");
+              const nameCell = document.createElement("td");
+              pinCell.textContent = item.pin;
+              nameCell.textContent = item.name;
+              row.append(pinCell, nameCell);
+              return row;
+            }),
+          );
+          $("boardPinTsv").value = [
+            "CN1\tName",
+            ...boardPins.map((item) => `${item.pin}\t${item.name}`),
+          ].join("\n");
+        }
+
+        function renderCablePins() {
+          const connector = $("cableConnectorName").value.trim() || "Pin";
+          const usedOnly = $("cableNcMode").value === "used";
+          const sourcePins = usedOnly
+            ? cablePins.filter((item) => item.name !== "NC")
+            : cablePins;
+          $("cablePinHeading").textContent = connector;
+          $("cablePinRows").replaceChildren(
+            ...sourcePins.map((item) => {
+              const row = document.createElement("tr");
+              const pinCell = document.createElement("td");
+              const nameCell = document.createElement("td");
+              pinCell.textContent = item.pin;
+              nameCell.textContent = item.name;
+              row.append(pinCell, nameCell);
+              return row;
+            }),
+          );
+          $("cableTsv").value = [
+            `${connector}\tName`,
+            ...sourcePins.map((item) => `${item.pin}\t${item.name}`),
+          ].join("\n");
+        }
+
+        async function extractCablePins(file) {
+          $("cablePdfMessage").className = "notice";
+          $("cablePdfMessage").textContent = `${file.name} 분석 중...`;
+          $("copyCableTsv").disabled = true;
+          try {
+            const pdfjs = await import(pdfJsModuleUrl);
+            pdfjs.GlobalWorkerOptions.workerSrc = pdfJsWorkerUrl;
+            const data = new Uint8Array(await file.arrayBuffer());
+            const pdf = await pdfjs.getDocument({ data }).promise;
+            let candidateLines = [];
+            let candidatePage = 0;
+            for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+              const page = await pdf.getPage(pageNumber);
+              const content = await page.getTextContent();
+              const lines = groupPdfTextLines(content.items);
+              const pageText = lines.join("\n");
+              if (
+                /interface\s*pin|pin\s*(connection|assignment)|connector/i.test(
+                  pageText,
+                )
+              ) {
+                const parsed = parsePinLines(lines);
+                if (parsed.length > candidateLines.length) {
+                  candidateLines = parsed;
+                  candidatePage = pageNumber;
+                }
+              }
+            }
+            if (candidateLines.length < 2)
+              throw Error(
+                "핀맵 표를 찾지 못했습니다. 이미지로 스캔된 PDF는 문자 인식이 필요합니다.",
+              );
+            const maximumPin = Math.max(...candidateLines.map((item) => item.pin));
+            const pinMap = new Map(
+              candidateLines.map((item) => [item.pin, item.name]),
+            );
+            cablePins = Array.from({ length: maximumPin }, (_, index) => ({
+              pin: index + 1,
+              name: pinMap.get(index + 1) || "—",
+            }));
+            renderCablePins();
+            $("cableEmpty").hidden = true;
+            $("cableResult").hidden = false;
+            $("copyCableTsv").disabled = false;
+            $("cablePdfMessage").textContent =
+              `${file.name} · ${candidatePage}페이지 · 1~${maximumPin}번 핀 추출 완료`;
+          } catch (error) {
+            cablePins = [];
+            $("cableResult").hidden = true;
+            $("cableEmpty").hidden = false;
+            $("cablePdfMessage").className = "notice error";
+            $("cablePdfMessage").textContent = error.message;
+          }
+        }
+
+        $("cablePdfFile").onchange = (event) =>
+          event.target.files[0] && extractCablePins(event.target.files[0]);
+        const cableDrop = $("cablePdfDrop");
+        ["dragenter", "dragover"].forEach((eventName) =>
+          cableDrop.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            cableDrop.classList.add("drag");
+          }),
+        );
+        ["dragleave", "drop"].forEach((eventName) =>
+          cableDrop.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            cableDrop.classList.remove("drag");
+          }),
+        );
+        cableDrop.addEventListener(
+          "drop",
+          (event) =>
+            event.dataTransfer.files[0] &&
+            extractCablePins(event.dataTransfer.files[0]),
+        );
+        $("cableConnectorName").addEventListener("input", renderCablePins);
+        $("cableNcMode").addEventListener("change", renderCablePins);
+        $("boardProfileSelect").addEventListener("change", renderBoardPins);
+        renderBoardPins();
+        $("copyBoardTsv").onclick = async () => {
+          await navigator.clipboard.writeText($("boardPinTsv").value);
+          $("copyBoardTsv").textContent = "복사됨";
+          setTimeout(
+            () => ($("copyBoardTsv").textContent = "핀 목록 복사"),
+            1200,
+          );
+        };
+        $("copyCableTsv").onclick = async () => {
+          await navigator.clipboard.writeText($("cableTsv").value);
+          $("copyCableTsv").textContent = "복사됨";
+          setTimeout(
+            () => ($("copyCableTsv").textContent = "핀 목록 복사"),
+            1200,
+          );
+        };
+        const diagnosisData = {
+          blackout: {
+            title: "화면이 간헐적으로 꺼짐",
+            intro:
+              "재현 조건을 고정한 뒤 신호 단절, 링크 오류, 대역폭, 물리 계층 순서로 좁혀갑니다.",
+            steps: [
+              [
+                "재현 조건 고정",
+                "입력 소스, 해상도, 주사율, 색심도, 케이블과 발생 주기를 기록합니다.",
+                "특정 타이밍이나 케이블에서만 발생하는지 비교",
+              ],
+              [
+                "HPD 상태 확인",
+                "발생 순간 HPD가 Low로 떨어지거나 IRQ가 반복되는지 확인합니다.",
+                "HPD Drop이면 커넥터와 HPD 전원 회로 우선",
+              ],
+              [
+                "Link Training 확인",
+                "링크 재훈련과 CR/EQ 단계 실패 여부를 확인합니다.",
+                "DP는 DPCD 0x202~0x204 Lane Status 확인",
+              ],
+              [
+                "Pixel Clock·링크 버짓",
+                "요구 대역폭이 Lane 수와 Link Rate 범위 안인지 계산합니다.",
+                "사용률이 높으면 BPC, 주사율, DSC 조정",
+              ],
+              [
+                "케이블·커넥터 확인",
+                "짧은 인증 케이블로 교체하고 AUX·데이터 라인을 비교합니다.",
+                "교체 후 해결되면 SI 또는 접촉 문제",
+              ],
+              [
+                "전원·열·백라이트",
+                "Panel VCC, 백라이트, 스케일러 전원과 온도를 측정합니다.",
+                "신호 유지 중 검은 화면이면 패널/백라이트 우선",
+              ],
+            ],
+          },
+          noDisplay: {
+            title: "화면이 전혀 나오지 않음",
+            intro:
+              "전원 → HPD/EDID → 입력 감지 → 링크 → 패널 출력 순서로 확인합니다.",
+            steps: [
+              [
+                "전원 시퀀스",
+                "메인 전원, Panel VCC, Reset, Backlight Enable 순서를 확인합니다.",
+                "전압과 상승 시간 모두 확인",
+              ],
+              [
+                "HPD·EDID",
+                "Source의 Sink 감지와 EDID 읽기 성공 여부를 확인합니다.",
+                "헤더, 체크섬, DDC/AUX 응답 확인",
+              ],
+              [
+                "입력 Lock",
+                "TMDS Clock 또는 DP Link Training 완료 여부를 확인합니다.",
+                "포트와 케이블 교차 비교",
+              ],
+              [
+                "타이밍 검출",
+                "H/V Total, Pixel Clock, Sync가 기대값과 일치하는지 확인합니다.",
+                "차이가 나면 EDID와 Source 출력 확인",
+              ],
+              [
+                "패널 출력",
+                "TCON, LVDS/eDP Clock, Lane, Panel Enable을 확인합니다.",
+                "내부 패턴으로 입력부/출력부 분리",
+              ],
+            ],
+          },
+          flicker: {
+            title: "깜빡임·노이즈·깨짐",
+            intro:
+              "링크 에러와 신호 무결성부터 확인한 뒤 전원과 패널을 분리합니다.",
+            steps: [
+              [
+                "증상 분류",
+                "전체 화면, 특정 색, 특정 위치 또는 움직임에서 발생하는지 기록합니다.",
+                "슬로모션 영상으로 주기 확인",
+              ],
+              [
+                "링크 에러",
+                "CRC, Symbol Error, Lane Status와 재훈련 횟수를 확인합니다.",
+                "Link Rate/BPC를 낮춰 비교",
+              ],
+              [
+                "케이블·SI",
+                "짧은 케이블과 다른 포트로 Eye/Clock 품질을 비교합니다.",
+                "Lane별 오류 편차 확인",
+              ],
+              [
+                "전원 리플",
+                "스케일러, 패널, 백라이트 전원의 순간 강하를 측정합니다.",
+                "밝기 연동 여부 확인",
+              ],
+              [
+                "패널 타이밍",
+                "Panel Clock, Total, SSC와 TCON 사양을 비교합니다.",
+                "내부 패턴 발생 시 출력부 우선",
+              ],
+            ],
+          },
+          resolution: {
+            title: "해상도·주사율 오류",
+            intro:
+              "EDID 광고값, Source 출력, 실제 수신 타이밍을 차례로 비교합니다.",
+            steps: [
+              [
+                "Preferred Timing",
+                "Base EDID 첫 DTD가 의도한 Native Timing인지 확인합니다.",
+                "Extension과 체크섬 확인",
+              ],
+              [
+                "CTA VIC",
+                "필요한 VIC와 Native 플래그가 포함됐는지 확인합니다.",
+                "중복·미지원 VIC 제거",
+              ],
+              [
+                "Source 출력",
+                "GPU가 선택한 Active, Total, Refresh, Pixel Clock을 확인합니다.",
+                "다른 Source와 비교",
+              ],
+              [
+                "대역폭",
+                "Link Rate, Lane, BPC 때문에 모드가 제한되는지 계산합니다.",
+                "DSC/YCbCr/상위 Link Rate 검토",
+              ],
+              [
+                "EDID 캐시",
+                "Source 캐시 삭제 후 케이블 재연결과 재부팅을 수행합니다.",
+                "HPD 재인식 확인",
+              ],
+            ],
+          },
+          color: {
+            title: "색상·밝기 이상",
+            intro:
+              "Color Format, Range, Colorimetry, BPC와 패널 설정을 확인합니다.",
+            steps: [
+              [
+                "RGB/YCbCr",
+                "Source 형식과 스케일러 입력 해석이 일치하는지 확인합니다.",
+                "4:4:4 패턴 사용",
+              ],
+              [
+                "Full/Limited",
+                "0~255와 16~235 불일치 여부를 확인합니다.",
+                "Black/White PLUGE 사용",
+              ],
+              [
+                "Colorimetry",
+                "BT.601/709/2020 선택과 AVI InfoFrame을 비교합니다.",
+                "내부 CSC 설정 확인",
+              ],
+              [
+                "BPC·디더링",
+                "8/10/12bpc 처리와 패널 출력 비트 수를 확인합니다.",
+                "Gradient Banding 비교",
+              ],
+              [
+                "감마·백라이트",
+                "Gamma LUT, 색온도, PWM Duty를 확인합니다.",
+                "공장 초기값과 비교",
+              ],
+            ],
+          },
+          wake: {
+            title: "절전 후 복귀 실패",
+            intro:
+              "Wake 이벤트부터 HPD, 통신, 링크 재설정, 패널 전원 순서로 추적합니다.",
+            steps: [
+              [
+                "Wake 이벤트",
+                "Source와 Sink가 절전 해제 이벤트를 수신하는지 확인합니다.",
+                "Wake 원인을 구분",
+              ],
+              [
+                "HPD 동작",
+                "Wake 시 HPD와 IRQ Pulse가 정상인지 확인합니다.",
+                "폭과 타이밍 비교",
+              ],
+              [
+                "AUX/DDC",
+                "절전 해제 직후 EDID/DPCD 통신 복구를 확인합니다.",
+                "NACK와 재시도 확인",
+              ],
+              [
+                "링크 재훈련",
+                "CR/EQ 완료와 Video Stream 활성화를 확인합니다.",
+                "낮은 Link Rate로 비교",
+              ],
+              [
+                "패널 시퀀스",
+                "Panel VCC, Reset, Data, Backlight 순서를 확인합니다.",
+                "Cold/Warm 조건 비교",
+              ],
+            ],
+          },
+        };
+        function renderDiagnosis() {
+          const data = diagnosisData[$("diagSymptom").value];
+          $("diagIntro").textContent =
+            `${$("diagInterface").value} · ${data.intro}`;
+          $("diagSteps").innerHTML = data.steps
+            .map(
+              (step, i) =>
+                `<label class="diag-step"><input type="checkbox"><span><strong>${i + 1}. ${step[0]}</strong><p>${step[1]}</p><small>판단 기준: ${step[2]}</small></span></label>`,
+            )
+            .join("");
+          $("diagSteps")
+            .querySelectorAll("input")
+            .forEach((box) =>
+              box.addEventListener("change", updateDiagnosisProgress),
+            );
+          updateDiagnosisProgress();
+        }
+        function updateDiagnosisProgress() {
+          const boxes = [...$("diagSteps").querySelectorAll("input")],
+            done = boxes.filter((box) => box.checked).length;
+          $("diagGauge").style.width =
+            `${boxes.length ? (done / boxes.length) * 100 : 0}%`;
+          $("diagGauge").style.background =
+            done === boxes.length ? "var(--green)" : "var(--blue)";
+          $("diagStatus").className =
+            `status ${done === boxes.length ? "ok" : ""}`;
+          $("diagStatus").lastElementChild.textContent =
+            `${done} / ${boxes.length} 단계 완료`;
+          boxes.forEach((box) =>
+            box.closest(".diag-step").classList.toggle("done", box.checked),
+          );
+        }
+        $("diagSymptom").addEventListener("change", renderDiagnosis);
+        $("diagInterface").addEventListener("change", renderDiagnosis);
+        $("resetDiagnosis").onclick = renderDiagnosis;
+        $("copyDiagnosis").onclick = async () => {
+          const data = diagnosisData[$("diagSymptom").value];
+          const output = [
+            `[${$("diagInterface").value}] ${data.title}`,
+            ...data.steps.map(
+              (step, i) =>
+                `${i + 1}. ${step[0]}\n   - ${step[1]}\n   - 판단: ${step[2]}`,
+            ),
+          ].join("\n");
+          await navigator.clipboard.writeText(output);
+          $("copyDiagnosis").textContent = "복사됨";
+          setTimeout(
+            () => ($("copyDiagnosis").textContent = "점검 순서 복사"),
+            1200,
+          );
+        };
+        calcTiming();
+        calcDp();
+        renderDiagnosis();
+      })();
+    </script>
+  </body>
+</html>
